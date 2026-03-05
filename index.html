@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>badkylo – Gamer Hub</title>
+  <meta name="description" content="badkylo – Gamer Hub: Stream, Zeiten, Links und Twitch-Embed." />
+
+  <style>
+    :root{
+      --bg0:#05050a;
+      --bg1:#070712;
+      --bg2:#0c0c18;
+
+      --text:#f3f3f7;
+      --muted:#b6b6c6;
+
+      --red:#e11d2e;        /* Hauptfarbe Rot */
+      --red2:#ff2a3e;       /* Neon */
+      --red3:#ff5a6a;       /* Glow */
+      --cyan:#44f3ff;       /* Kontrast-Akzent (sparsam) */
+
+      --card: rgba(255,255,255,0.05);
+      --border: rgba(255,255,255,0.10);
+      --border2: rgba(255,42,62,0.28);
+      --shadow: 0 18px 70px rgba(0,0,0,.55);
+
+      --radius: 18px;
+      --radius2: 24px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at 15% 10%, rgba(255,42,62,.22), transparent 60%),
+        radial-gradient(900px 500px at 80% 20%, rgba(68,243,255,.10), transparent 60%),
+        radial-gradient(700px 380px at 70% 85%, rgba(255,42,62,.14), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1) 40%, #040409 100%);
+      overflow-x:hidden;
+    }
+
+    /* Scanlines + subtle noise */
+    body::before{
+      content:"";
+      position:fixed; inset:0;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255,255,255,0.04) 0px,
+          rgba(255,255,255,0.04) 1px,
+          rgba(0,0,0,0) 3px,
+          rgba(0,0,0,0) 6px
+        );
+      opacity:.10;
+      pointer-events:none;
+      mix-blend-mode: overlay;
+      z-index:0;
+    }
+    body::after{
+      content:"";
+      position:fixed; inset:-20%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.06), transparent 35%),
+                  radial-gradient(circle at 70% 60%, rgba(255,255,255,.05), transparent 40%);
+      opacity:.25;
+      filter: blur(2px);
+      pointer-events:none;
+      z-index:0;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    @keyframes drift{
+      from{ transform: translate3d(-1%, -1%, 0); }
+      to{ transform: translate3d(1%, 1%, 0); }
+    }
+
+    a{ color:inherit; text-decoration:none; }
+    html{ scroll-behavior:smooth; }
+
+    .wrap{
+      position:relative;
+      z-index:1;
+      max-width:1100px;
+      margin:0 auto;
+      padding:24px;
+    }
+
+    /* Topbar */
+    .topbar{
+      position:sticky; top:0; z-index:30;
+      backdrop-filter: blur(12px);
+      background: linear-gradient(180deg, rgba(4,4,9,.92), rgba(4,4,9,.55));
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .topbar .inner{
+      max-width:1100px;
+      margin:0 auto;
+      padding:14px 24px;
+      display:flex; align-items:center; justify-content:space-between; gap:14px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      font-weight:900;
+      letter-spacing:.3px;
+      text-transform:uppercase;
+    }
+    .logo{
+      width:38px; height:38px; border-radius:14px;
+      background: linear-gradient(135deg, var(--red2), #7c0b16 70%);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:
+        0 16px 40px rgba(255,42,62,.18),
+        0 0 0 6px rgba(255,42,62,.07);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo::after{
+      content:"";
+      position:absolute; inset:-20%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
+      transform: rotate(25deg) translateX(-60%);
+      animation: shine 3.8s ease-in-out infinite;
+      opacity:.55;
+    }
+    @keyframes shine{
+      0%{ transform: rotate(25deg) translateX(-80%); }
+      50%{ transform: rotate(25deg) translateX(40%); }
+      100%{ transform: rotate(25deg) translateX(120%); }
+    }
+
+    .nav{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;
+      color:rgba(255,255,255,.72);
+      font-weight:800;
+      font-size:13px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+    .nav a{
+      padding:9px 11px;
+      border-radius: 14px;
+      border:1px solid transparent;
+    }
+    .nav a:hover{
+      background: rgba(255,255,255,.06);
+      border-color: rgba(255,255,255,.12);
+    }
+
+    /* Hero */
+    .hero{
+      padding:34px 0 18px;
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:18px;
+      align-items:stretch;
+    }
+    @media (max-width: 900px){
+      .hero{ grid-template-columns:1fr; }
+    }
+
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .panel::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(700px 260px at 10% 0%, rgba(255,42,62,.22), transparent 60%),
+        radial-gradient(600px 220px at 90% 40%, rgba(68,243,255,.10), transparent 60%);
+      opacity:.95;
+      pointer-events:none;
+    }
+    .panel > *{ position:relative; }
+
+    .hero-left{ padding:26px; }
+
+    .kicker{
+      display:inline-flex; align-items:center; gap:10px;
+      font-weight:900;
+      letter-spacing:.22em;
+      text-transform:uppercase;
+      font-size:12px;
+      color: rgba(255,255,255,.80);
+    }
+    .pulse{
+      width:10px; height:10px; border-radius:999px;
+      background: var(--red2);
+      box-shadow: 0 0 0 6px rgba(255,42,62,.12);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse{
+      0%,100%{ transform:scale(1); box-shadow:0 0 0 6px rgba(255,42,62,.12); }
+      50%{ transform:scale(1.2); box-shadow:0 0 0 10px rgba(255,42,62,.08); }
+    }
+
+    h1{
+      margin:12px 0 10px;
+      font-size:46px;
+      line-height:1.05;
+      letter-spacing:-0.03em;
+      text-transform:uppercase;
+    }
+    @media (max-width: 520px){ h1{ font-size:38px; } }
+
+    /* Glitch text */
+    .glitch{
+      position:relative;
+      display:inline-block;
+      color: var(--red2);
+      text-shadow: 0 0 18px rgba(255,42,62,.35);
+    }
+    .glitch::before,
+    .glitch::after{
+      content: attr(data-text);
+      position:absolute; left:0; top:0;
+      width:100%;
+      overflow:hidden;
+      clip-path: inset(0 0 0 0);
+      opacity:.65;
+      pointer-events:none;
+    }
+    .glitch::before{
+      transform: translate(2px, -1px);
+      color: var(--cyan);
+      animation: glitch1 2.4s infinite linear alternate-reverse;
+    }
+    .glitch::after{
+      transform: translate(-2px, 1px);
+      color: var(--red3);
+      animation: glitch2 2.1s infinite linear alternate-reverse;
+    }
+    @keyframes glitch1{
+      0%{ clip-path: inset(0 0 80% 0); }
+      20%{ clip-path: inset(20% 0 55% 0); }
+      40%{ clip-path: inset(10% 0 70% 0); }
+      60%{ clip-path: inset(35% 0 40% 0); }
+      80%{ clip-path: inset(60% 0 20% 0); }
+      100%{ clip-path: inset(75% 0 5% 0); }
+    }
+    @keyframes glitch2{
+      0%{ clip-path: inset(85% 0 0 0); }
+      25%{ clip-path: inset(55% 0 20% 0); }
+      50%{ clip-path: inset(70% 0 10% 0); }
+      75%{ clip-path: inset(40% 0 35% 0); }
+      100%{ clip-path: inset(10% 0 75% 0); }
+    }
+
+    .subtitle{
+      margin:0 0 18px;
+      color:var(--muted);
+      font-size:16px;
+      max-width:62ch;
+    }
+
+    .cta-row{
+      display:flex; gap:12px; flex-wrap:wrap;
+      margin-top:16px;
+    }
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      gap:10px;
+      padding:12px 14px;
+      border-radius: 16px;
+      font-weight:900;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      font-size:13px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      transition: transform .10s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease;
+      user-select:none;
+    }
+    .btn:hover{
+      background: rgba(255,255,255,.10);
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,.18);
+    }
+    .btn.primary{
+      background: linear-gradient(180deg, var(--red2), var(--red));
+      border-color: rgba(255,255,255,.16);
+      box-shadow:
+        0 18px 34px rgba(255,42,62,.20),
+        0 0 0 6px rgba(255,42,62,.06);
+    }
+    .btn.primary:hover{ transform: translateY(-1px) scale(1.01); }
+    .pill{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      background: rgba(0,0,0,.28);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .hero-right{
+      padding:16px;
+      display:flex; flex-direction:column; gap:12px;
+    }
+
+    .embed{
+      background: rgba(0,0,0,.40);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 18px;
+      overflow:hidden;
+      position:relative;
+    }
+    .embed::before{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        linear-gradient(135deg, rgba(255,42,62,.18), transparent 45%),
+        linear-gradient(315deg, rgba(68,243,255,.10), transparent 55%);
+      opacity:.7;
+      pointer-events:none;
+    }
+    .embed-header{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:10px 12px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      color:rgba(255,255,255,.88);
+      font-weight:900;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      font-size:12px;
+      position:relative;
+    }
+    .embed-body{
+      width:100%;
+      height: 420px;
+      position:relative;
+    }
+    @media (max-width: 900px){
+      .embed-body{ height: 380px; }
+    }
+
+    .note{
+      color: rgba(255,255,255,.80);
+      background: rgba(255,42,62,.10);
+      border: 1px solid rgba(255,42,62,.26);
+      padding:12px 12px;
+      border-radius: 16px;
+      font-size:13px;
+    }
+    .note code{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background: rgba(0,0,0,.28);
+      padding:2px 6px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.10);
+    }
+
+    section{ margin: 18px 0; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:14px;
+    }
+    @media (max-width: 900px){ .grid{ grid-template-columns: 1fr; } }
+
+    .card{
+      padding:16px;
+      background: var(--card);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius2);
+      box-shadow: 0 16px 46px rgba(0,0,0,.30);
+      position:relative;
+      overflow:hidden;
+    }
+    .card::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(520px 200px at 15% 0%, rgba(255,42,62,.18), transparent 60%);
+      opacity:.8;
+      pointer-events:none;
+    }
+    .card > *{ position:relative; }
+
+    .card h3{
+      margin:0 0 6px;
+      font-size:15px;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+    .card p{ margin:0; color:var(--muted); font-size:14px; }
+
+    .tagrow{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .tag{
+      font-size:11px; font-weight:900;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      color:rgba(255,255,255,.85);
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.22);
+    }
+    .tag.red{
+      border-color: rgba(255,42,62,.32);
+      background: rgba(255,42,62,.12);
+      box-shadow: 0 0 0 6px rgba(255,42,62,.05);
+    }
+
+    footer{
+      margin-top:28px;
+      padding:18px 0 30px;
+      color: rgba(255,255,255,.55);
+      font-size:13px;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div style="font-size:14px;">badkylo</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.65);font-weight:800;letter-spacing:.14em;">
+            Gamer Hub
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navigation">
+        <a href="#stream">Stream</a>
+        <a href="#about">Über</a>
+        <a href="#schedule">Zeiten</a>
+        <a href="#links">Links</a>
+      </nav>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <div class="hero">
+      <div class="panel hero-left">
+        <div class="kicker"><span class="pulse"></span> LIVE • CLIPS • COMMUNITY</div>
+
+        <h1>Welcome to <span class="glitch" data-text="badkylo">badkylo</span></h1>
+
+        <p class="subtitle">
+          Dein offizieller Gamer-Spot: Stream-Player, Zeiten, Links und alles, was du brauchst.
+          Neon-Rot, clean & aggressiv – ready for the next match.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn primary" href="https://twitch.tv/badkylo" target="_blank" rel="noopener">
+            Twitch öffnen <span class="pill">twitch.tv</span>
+          </a>
+          <a class="btn" href="#stream">
+            Zum Embed <span class="pill">Player</span>
+          </a>
+          <a class="btn" href="#links">
+            Socials <span class="pill">Bio</span>
+          </a>
+        </div>
+
+        <div class="tagrow">
+          <span class="tag red">Neon Rot</span>
+          <span class="tag">Glitch</span>
+          <span class="tag">Scanlines</span>
+          <span class="tag">Responsive</span>
+        </div>
+      </div>
+
+      <div class="panel hero-right" id="stream">
+        <div class="embed">
+          <div class="embed-header">
+            <div>Stream Player • <span style="color:var(--red2)">badkylo</span></div>
+            <div style="opacity:.85;">🔴</div>
+          </div>
+          <div class="embed-body" id="twitch-embed"></div>
+        </div>
+
+        <div class="note">
+          Twitch Embed braucht <b>parent</b>: setz <code>PARENT_DOMAIN</code> unten auf deine Domain.
+          Lokal: <code>localhost</code> • Live: z.B. <code>badkylo.de</code>
+        </div>
+      </div>
+    </div>
+
+    <section id="about" class="grid">
+      <div class="card">
+        <h3>Über den Kanal</h3>
+        <p>Hier kommt dein One-Liner rein: Genre, Humor, Skilllevel, Community-Vibe. Kurz & sharp.</p>
+      </div>
+      <div class="card">
+        <h3>Content</h3>
+        <p>Ranked, Variety, Events, Challenge-Runs – trag ein, was bei badkylo regelmäßig läuft.</p>
+      </div>
+      <div class="card">
+        <h3>Support</h3>
+        <p>Follow, Sub, Bits oder einfach im Chat präsent sein. Jeder Boost zählt.</p>
+      </div>
+    </section>
+
+    <section id="schedule" class="grid">
+      <div class="card">
+        <h3>Streamzeiten</h3>
+        <p>
+          <b>Mo–Fr:</b> 19:00–23:00<br/>
+          <b>Sa:</b> Specials / Events<br/>
+          <b>So:</b> Off oder spontan
+        </p>
+        <div class="tagrow">
+          <span class="tag red">Anpassen</span>
+          <span class="tag">Zeitzone: CET</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Highlights</h3>
+        <p>Verlinke deine besten Clips/YouTube-Videos – perfekt als Einstieg für neue Viewer.</p>
+      </div>
+
+      <div class="card">
+        <h3>Chat-Regeln</h3>
+        <p>Respektvoll. Kein Spam. Kein Hate. Mods entscheiden. Simple as that.</p>
+      </div>
+    </section>
+
+    <section id="links" class="grid">
+      <div class="card">
+        <h3>Links</h3>
+        <p style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+          <a class="btn" href="https://twitch.tv/badkylo" target="_blank" rel="noopener">Twitch</a>
+          <a class="btn" href="#" onclick="alert('Discord-Link hier eintragen'); return false;">Discord (eintragen)</a>
+          <a class="btn" href="#" onclick="alert('Instagram/TikTok-Link hier eintragen'); return false;">Instagram/TikTok (eintragen)</a>
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Kontakt</h3>
+        <p>Business/Anfragen: <b>deine-mail@domain.de</b> (austauschen)</p>
+      </div>
+
+      <div class="card">
+        <h3>Join the Squad</h3>
+        <p>Drop a follow und sei beim nächsten Stream dabei.</p>
+        <p style="margin-top:12px;">
+          <a class="btn primary" href="https://twitch.tv/badkylo" target="_blank" rel="noopener">
+            Jetzt folgen <span class="pill">❤</span>
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      © <span id="year"></span> badkylo • Gamer Hub •
+      <a href="#" onclick="alert('Impressum/Datenschutz hier ergänzen'); return false;" style="text-decoration:underline;">
+        Impressum & Datenschutz
+      </a>
+    </footer>
+  </main>
+
+  <!-- Twitch Embed -->
+  <script src="https://embed.twitch.tv/embed/v1.js"></script>
+  <script>
+    // ✅ WICHTIG: parent anpassen (sonst blockt Twitch den Embed)
+    // - lokal: "localhost"
+    // - live:  "deine-domain.de" (ohne https://, ohne Pfad)
+    const PARENT_DOMAIN = "localhost";
+
+    new Twitch.Embed("twitch-embed", {
+      width: "100%",
+      height: "100%",
+      channel: "badkylo",
+      parent: [PARENT_DOMAIN],
+      autoplay: false
+    });
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
